@@ -128,3 +128,30 @@ def test_playback_not_in_the_recording():
     tmpl, _pb = _three_repeats()
     m = subtraction.match_playback(np.random.default_rng(6).normal(size=6 * FS), tmpl, FS)
     assert m.score < subtraction.MIN_SCORE
+
+
+@pytest.mark.parametrize('call_gain', [0.0, 1e-3])
+@pytest.mark.parametrize('repeat', [0, 1, 2])
+def test_one_of_three_identical_repeats(monkeypatch, repeat, call_gain):
+    """Only one repeat was played, with a much quieter background around it.
+
+    Each repeat of the template matches it equally well, so chance decides
+    which one is used; it must be removed with any of them.
+    """
+    rng = np.random.default_rng(1)
+    n, period = int(1.2 * FS), int(2.2 * FS)
+    tmpl = np.tile(np.r_[rng.normal(size=n), np.zeros(period - n)], 3)
+    at = 5 * FS
+    x = 6e-7 * rng.normal(size=11 * FS)
+    x[at - FS // 20:at + n + FS // 10] += 6e-5 * rng.normal(size=n + FS // 20 + FS // 10)
+    c = at + FS // 2
+    x[c:c + FS // 4] += call_gain * np.sin(2 * np.pi * 3000 * np.arange(FS // 4) / FS)
+    pb = np.zeros(len(x))
+    pb[at:at + n] = 0.0015 * tmpl[:n]
+    monkeypatch.setattr(subtraction, '_locate', lambda d, t, fs: (at - repeat * period, 100.0))
+    m = subtraction.match_playback(x + pb, tmpl, FS)
+    est = np.zeros(len(x))
+    a, b = max(m.start, 0), min(m.start + len(m.estimate), len(x))
+    est[a:b] = m.estimate[a - m.start:b - m.start]
+    pb = subtraction._highpass(pb, FS)       # lower sounds are left alone
+    assert np.sum((pb - est) ** 2) < 0.02 * np.sum(pb ** 2)

@@ -184,12 +184,48 @@ def _present(d, est, valid, frame, background):
     return first, min(last, len(d))
 
 
+def _stretch_found(d, t, lag, fs):
+    """First and last + 1 sample of ``t`` that resembles ``d`` when it starts at ``lag``.
+
+    Compares the two directly in 0.1 s blocks, without fitting anything.
+    """
+    x = np.zeros(len(t))
+    a, b = max(lag, 0), min(lag + len(t), len(d))
+    x[a - lag:b - lag] = d[a:b]
+    lx, lt = _level(x, fs), _level(t, fs)
+    x = x / (lx + 1e-3 * lx.max() + 1e-30)
+    y = t / (lt + 0.02 * lt.max())
+    block = max(int(0.1 * fs), 1)
+    idx = np.arange(len(t)) // block
+    r = np.bincount(idx, x * y) / np.sqrt(np.bincount(idx, x ** 2) * np.bincount(idx, y ** 2) + 1e-30)
+    r *= np.sign(np.sum(r)) or 1.0
+    # blocks where the template is silent count neither for nor against
+    vote = np.where(np.bincount(idx, y ** 2) > 0.1 * block, r - 0.5 * np.percentile(r, 95), 0.0)
+    cs = np.r_[0, np.cumsum(vote)]
+    last = int(np.argmax(cs - np.minimum.accumulate(cs)))
+    first = int(np.argmin(cs[:last + 1]))
+    return max((first - 2) * block, 0), min((last + 2) * block, len(t))
+
+
 def match_playback(raw, template, fs, lo=0, hi=None, filter_ms=40.0, pre_ms=3.0, max_drift_ppm=100.0):
     """Fit ``template`` to the playback in raw[lo:hi] (default: anywhere).
 
     raw and template must have the same sampling rate ``fs``. Returns a Match,
     or None if there is nothing to fit.
     """
+    m = _match(raw, template, fs, lo, hi, filter_ms, pre_ms, max_drift_ppm)
+    if m is not None and m.score >= MIN_SCORE and m.removed_db < 1:
+        # Found, but nothing removed: most of the template is not in the
+        # recording (e.g. one of three repeats), and the fit took the part that
+        # is there for the exception. Try again with only that part.
+        again = _match(raw, template, fs, lo, hi, filter_ms, pre_ms, max_drift_ppm, only_found=True)
+        if again is not None and again.removed_db > m.removed_db:
+            return again
+    return m
+
+
+def _match(raw, template, fs, lo, hi, filter_ms, pre_ms, max_drift_ppm, only_found=False):
+    """See match_playback. only_found: use only the stretch given by _stretch_found."""
     t = _highpass(template, fs)
     lo, hi = max(int(lo), 0), len(raw) if hi is None else min(int(hi), len(raw))
     if hi - lo < 2 or not np.any(t):
@@ -215,6 +251,11 @@ def match_playback(raw, template, fs, lo=0, hi=None, filter_ms=40.0, pre_ms=3.0,
     coef = ndimage.spline_filter1d(t, order=5, mode='constant')
     # template samples that can be in the recording
     used = (max(-start - pre, 0), min(len(t), len(d) - start - pre))
+    if only_found:
+        first, last = _stretch_found(d, t, start + pre, fs)
+        used = (max(used[0], first), min(used[1], last))
+        valid[:used[0]] = 0
+        valid[used[1] + longest:] = 0
 
     def part(ppm):
         return (t if ppm == 0 else _stretch(coef, ppm))[used[0]:used[1]]
