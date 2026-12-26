@@ -4,12 +4,14 @@ A Python/PyQt5 port of the MATLAB GUI `AutoSongSegmentLabel` (ASSL) for
 segmenting and labelling birdsong, with all of its sub-windows. Every window
 uses the control layout of the original GUIDE `.fig` file, and the callbacks
 keep the MATLAB names (e.g. `SegementSongsAronovFeeButton_Callback`), so the
-MATLAB code can be used as a reference.
+MATLAB code can be used as a reference. The MATLAB GUI is in
+[NewMatlabRepository](https://github.com/raghavrajan/NewMatlabRepository),
+in `songanalysis_PlumpieCopy/AutoSongSegmentLabel`.
 
 ## Running
 
 ```bash
-cd AutoSongSegmentLabel/python
+cd python_assl
 python -m assl
 ```
 
@@ -17,7 +19,7 @@ To install it on any computer (Windows, macOS or Linux; needs Python and git),
 which also installs the packages it needs:
 
 ```
-pip install "git+https://github.com/raghavrajan/NewMatlabRepository@python-port#subdirectory=songanalysis_PlumpieCopy/AutoSongSegmentLabel/python"
+pip install "git+https://github.com/raghavrajan/python_assl"
 ```
 
 Then type `assl` in the folder with your data. To update, run the same command
@@ -29,8 +31,8 @@ the player that comes with Windows or macOS, or `paplay`, `aplay` or `ffplay`
 on Linux, is used) and KlustaKwik on the PATH (clustering).
 
 `python -m assl` sets `QT_PLUGIN_PATH` automatically when PyQt5 has picked up
-a different Qt library than its own (this happens in the miniconda
-environment on this machine, where Qt otherwise fails with
+a different Qt library than its own (this happens in some conda
+environments, where Qt otherwise fails with
 "Could not load the Qt platform plugin").
 
 PyQt5 5.15.12 crashes at the start of any program; use another version, e.g.
@@ -63,7 +65,7 @@ PyQt5 5.15.12 crashes at the start of any program; use another version, e.g.
 ## Tests
 
 ```bash
-cd AutoSongSegmentLabel/python
+cd python_assl
 python -m pytest            # about 1.5 minutes
 python -m pytest tests/test_review.py -k merge -v    # one file / test
 ```
