@@ -36,7 +36,7 @@ RIDGE = 1e-4            # relative to template power; keeps the fit stable
 # score:      how far the match stands out from chance; see MIN_SCORE
 Match = namedtuple('Match', 'estimate start removed_db drift_ppm used score')
 
-MIN_SCORE = 10.0        # below this the playback is probably not in the recording
+MIN_SCORE = 15.0        # below this the playback is probably not in the recording
 
 
 def resample(x, fs_from, fs_to):
