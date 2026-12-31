@@ -14,18 +14,21 @@ from . import common as C
 
 
 def plot_data(spec, amp, raw, fs, time, logamp, threshold=None, onsets=None, offsets=None,
-              labels=None, time_range=None):
-    """Port of ASSLPlotData.m. Returns (SpecAxisLimits, AmpAxisLimits)."""
+              labels=None, time_range=None, mode='hi'):
+    """Port of ASSLPlotData.m. Returns (SpecAxisLimits, AmpAxisLimits).
+
+    mode: 'hi' or 'lo' resolution of the spectrogram, see C.plot_spectrogram.
+    """
     spec.clear()
     t_start = time[0] - 1 / fs if len(time) else 0.0   # PlotSpectrogramInAxis time starts at 0
     if time_range is not None:
         s = np.nonzero(time <= time_range[0])[0][-1]
         e = np.nonzero(time <= time_range[1])[0][-1]
-        C.plot_spectrogram(spec, raw[s:e + 1], fs, s / fs, 'hi')
+        C.plot_spectrogram(spec, raw[s:e + 1], fs, s / fs, mode)
         time = time[s:e + 1]
         logamp = logamp[s:e + 1]
     else:
-        C.plot_spectrogram(spec, raw, fs, t_start, 'hi')
+        C.plot_spectrogram(spec, raw, fs, t_start, mode)
     ax = spec.ax
     if onsets is not None and len(onsets):
         on = np.asarray(onsets) / 1000
@@ -224,7 +227,8 @@ class MainWindow(C.Window):
             kw = dict(threshold=A.Threshold[i], onsets=A.SyllOnsets[i], offsets=A.SyllOffsets[i])
             if include_labels and A.SyllLabels is not None:
                 kw['labels'] = A.SyllLabels[i]
-        A.SpecAxisLimits, A.AmpAxisLimits = plot_data(self.ASSLSpecAxis, self.ASSLAmpAxis, raw, fs, time, la, **kw)
+        # low resolution: high resolution takes several seconds for a 30 s file
+        A.SpecAxisLimits, A.AmpAxisLimits = plot_data(self.ASSLSpecAxis, self.ASSLAmpAxis, raw, fs, time, la, mode='lo', **kw)
         self.XOffsetSlider.setRangeFloat(time[0], time[-1])
         self.XOffsetSlider.setFloatValue(time[0])
         self.XZoomSlider.setRangeFloat(0.01, time[-1])
