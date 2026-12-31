@@ -338,6 +338,50 @@ class AxesCanvas(FigureCanvasQTAgg):
             s.set_color('w')
 
 
+class CursorPosition(QtWidgets.QLabel):
+    """Position of the mouse in any of several plots, always shown at the same place:
+    just above the top right corner of the first one.
+
+    plots: [(canvas, format of the y value)]; '' shows only the time.
+    """
+
+    def __init__(self, plots):
+        self.above = plots[0][0]
+        super().__init__('', self.above.parent())
+        self.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        f = self.font()
+        f.setPointSizeF(8)
+        self.setFont(f)
+        self.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)
+        self.formats = dict(plots)
+        self.above.installEventFilter(self)
+        self.follow()
+        for c, _ in plots:
+            c.mpl_connect('motion_notify_event', self.show_position)
+            c.mpl_connect('axes_leave_event', lambda ev: self.setText(''))
+            c.mpl_connect('figure_leave_event', lambda ev: self.setText(''))
+
+    def follow(self):
+        g, h = self.above.geometry(), self.fontMetrics().height() + 1
+        right = g.right() - self.above.margins[2]
+        self.setGeometry(right - 299, g.top() - h, 300, h)
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QtCore.QEvent.Move, QtCore.QEvent.Resize):
+            self.follow()
+        return False
+
+    def show_position(self, ev):
+        if ev.inaxes is None:
+            self.setText('')
+            return
+        y = self.formats[ev.canvas]
+        self.setText('Time: %.3f s' % ev.xdata + ('    ' + y % ev.ydata if y else ''))
+
+
+FREQUENCY, AMPLITUDE = 'Frequency: %.0f Hz', 'Amplitude: %.1f'
+
+
 def place_axes(parent, pos, margins=None, fontsize=8):
     c = AxesCanvas(margins=margins, fontsize=fontsize)
     parent.place(c, pos, margins=c.margins)

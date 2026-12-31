@@ -23,16 +23,18 @@ class LabelSongsWindow(ReviewTemplateMatchingWindow):
     def _build(self):
         B = C.button
         p2 = self.place(C.Panel('Spectrograms, amplitude plots'), [0.02, 0.0221, 0.9223, 0.6255])
-        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.427, 0.92, 0.3096], margins=(2, 2, 2, 2))
+        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.427, 0.92, 0.285], margins=(2, 2, 2, 2))
         self.ReviewLabelAxis = C.place_axes(p2, [0.0563, 0.3474, 0.92, 0.0579], margins=(2, 2, 2, 2))
         self.ReviewAmplitudeAxis = C.place_axes(p2, [0.056, 0.0419, 0.92, 0.2812])
         self.ReviewSpecAxis.hide_ticks()
         self.ReviewLabelAxis.hide_ticks()
         self.InstructionsTextLabel = p2.place(C.text_label('Instructions:', QtCore.Qt.AlignLeft), [0.0385, 0.8267, 0.932, 0.1514])
         self.SongFileNameTextLabel = p2.place(C.text_label('Song filename: ', QtCore.Qt.AlignLeft), [0.0381, 0.7473, 0.70, 0.0494])
-        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self)
+        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self, coordinates=False)
         self.toolbar.setIconSize(QtCore.QSize(16, 16))
         p2.place(self.toolbar, [0.74, 0.745, 0.24, 0.06])
+        self.CursorText = C.CursorPosition([(self.ReviewSpecAxis, C.FREQUENCY), (self.ReviewLabelAxis, ''),
+                                            (self.ReviewAmplitudeAxis, C.AMPLITUDE)])
 
         p4 = self.place(C.Panel('Review labelling'), [0.0224, 0.6723, 0.9199, 0.2978])
         P = p4.place

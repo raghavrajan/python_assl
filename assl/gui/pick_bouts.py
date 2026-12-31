@@ -23,16 +23,18 @@ class PickBoutsWindow(ReviewBase):
     def _build(self):
         B = C.button
         p2 = self.place(C.Panel('Spectrograms, amplitude plots'), [0.0136, 0.0558, 0.9696, 0.7039])
-        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.4955, 0.92, 0.3258], margins=(2, 2, 2, 2))
+        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.4955, 0.92, 0.302], margins=(2, 2, 2, 2))
         self.ReviewLabelAxis = C.place_axes(p2, [0.0563, 0.4118, 0.92, 0.0609], margins=(2, 2, 2, 2))
         self.ReviewAmplitudeAxis = C.place_axes(p2, [0.056, 0.0902, 0.92, 0.296])
         self.ReviewSpecAxis.hide_ticks()
         self.ReviewLabelAxis.hide_ticks()
         self.InstructionsTextLabel = p2.place(C.text_label('Instructions:', QtCore.Qt.AlignLeft), [0.0381, 0.9027, 0.9321, 0.0724])
         self.SongFileNameTextLabel = p2.place(C.text_label('Song filename: ', QtCore.Qt.AlignLeft), [0.0381, 0.8326, 0.70, 0.052])
-        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self)
+        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self, coordinates=False)
         self.toolbar.setIconSize(QtCore.QSize(16, 16))
         p2.place(self.toolbar, [0.76, 0.83, 0.22, 0.06])
+        self.CursorText = C.CursorPosition([(self.ReviewSpecAxis, C.FREQUENCY), (self.ReviewLabelAxis, ''),
+                                            (self.ReviewAmplitudeAxis, C.AMPLITUDE)])
 
         p4 = self.place(C.Panel('Review labelling'), [0.0152, 0.7831, 0.6653, 0.187])
         P = p4.place

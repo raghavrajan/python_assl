@@ -25,6 +25,31 @@ def test_delete_and_undo(review, gui):
     assert len(review.onsets) == 7 and round(review.onsets[0]) == 504
 
 
+def test_cursor_position_is_shown_for_every_plot(review, main, qapp):
+    from matplotlib.backend_bases import MouseEvent
+    from assl.gui.label_songs import LabelSongsWindow
+    from assl.gui.pick_bouts import PickBoutsWindow
+    for w in (review, LabelSongsWindow(main.ASSL.copy()), PickBoutsWindow(main.ASSL.copy())):
+        w.show()
+        qapp.processEvents()
+        spec, text = w.ReviewSpecAxis, w.CursorText
+        # just above the spectrogram, ending at its right edge
+        assert text.parent() is spec.parent() and 0 <= spec.y() - text.geometry().bottom() < 12
+        assert abs(text.geometry().right() - spec.geometry().right()) < 8
+        for c, y, want in ((spec, 4000, 'Time: 1.000 s    Frequency: 4000 Hz'), (w.ReviewLabelAxis, 1, 'Time: 1.000 s'),
+                           (w.ReviewAmplitudeAxis, -40, 'Time: 1.000 s    Amplitude: -40.0')):
+            c.ax.set_xlim(0, 2)
+            if c is w.ReviewAmplitudeAxis:
+                c.ax.set_ylim(-80, 0)
+            px, py = c.ax.transData.transform((1, y))
+            c.callbacks.process('motion_notify_event', MouseEvent('motion_notify_event', c, px, py))
+            assert text.text() == want
+        c.callbacks.process('motion_notify_event', MouseEvent('motion_notify_event', c, 0, 0))
+        assert text.text() == ''
+        if w is not review:
+            w.close()
+
+
 def test_merge(review, gui):
     gui.clicks = [(0.55, 1), (0.75, 1), (0.8, ord('m'))]
     review.MergeSyllButton_Callback()

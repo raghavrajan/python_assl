@@ -22,19 +22,21 @@ class ReviewTemplateMatchingWindow(ReviewBase):
     # ------------------------------------------------------------------
     def _build_spec_panel(self, pos):
         p2 = self.place(C.Panel('Spectrograms, amplitude plots'), pos)
-        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.4811, 0.85, 0.3256], margins=(2, 2, 2, 2))
+        self.ReviewSpecAxis = C.place_axes(p2, [0.0563, 0.4811, 0.85, 0.305], margins=(2, 2, 2, 2))
         self.ReviewLabelAxis = C.place_axes(p2, [0.0563, 0.395, 0.85, 0.0609], margins=(2, 2, 2, 2))
         self.ReviewAmplitudeAxis = C.place_axes(p2, [0.056, 0.0734, 0.85, 0.296])
         self.ReviewLabelAxis.hide_ticks()
         self.ReviewSpecAxis.hide_ticks()
-        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self)
+        self.toolbar = C.NavigationToolbar2QT(self.ReviewAmplitudeAxis, self, coordinates=False)
         self.toolbar.setIconSize(QtCore.QSize(16, 16))
         p2.place(self.toolbar, [0.62, 0.83, 0.22, 0.05])
+        self.CursorText = C.CursorPosition([(self.ReviewSpecAxis, C.FREQUENCY), (self.ReviewLabelAxis, ''),
+                                            (self.ReviewAmplitudeAxis, C.AMPLITUDE)])
         self.InstructionsTextLabel = p2.place(C.text_label('Instructions:', QtCore.Qt.AlignLeft), [0.0381, 0.8803, 0.80, 0.0914])
         self.SongFileNameTextLabel = p2.place(C.text_label('Song filename: ', QtCore.Qt.AlignLeft), [0.0381, 0.8326, 0.58, 0.052])
         p2.place(C.button('Play axis', self.PlayFileButton_Callback), [0.8699, 0.958, 0.0953, 0.0504])
         p2.place(C.button('Play portion', self.PlayPortionButton_Callback), [0.8691, 0.8929, 0.0953, 0.0504])
-        self.LoResHiResToggle = p2.place(C.toggle('Low Res Spectrogram', self.LoResHiResToggle_Callback), [0.8401, 0.8172, 0.1508, 0.0609])
+        self.LoResHiResToggle = p2.place(C.toggle('Low Res Spectrogram', self.LoResHiResToggle_Callback), [0.8401, 0.838, 0.1508, 0.05])
         V = QtCore.Qt.Vertical
         self.SpectrumFloorSlider = p2.place(C.Slider(-100, 0, -55, V, self.SpectrumFloorSlider_Callback), [0.9188, 0.4832, 0.0141, 0.3193])
         self.SpectrumCeilSlider = p2.place(C.Slider(-100, 0, 0, V, self.SpectrumCeilSlider_Callback), [0.9428, 0.4811, 0.0141, 0.3193])
